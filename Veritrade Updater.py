@@ -7,6 +7,7 @@ Created on Tue Jul 22 08:59:29 2025
 
 import pandas as pd
 import Veritraidor as soporte
+from unidecode import unidecode
    
 # Extracción de Dataframes
 IMPCHI = soporte.extraer_datos("IMPORTACIONES", "CHILE")
@@ -82,3 +83,7 @@ df_consolidado = df_consolidado.rename(columns={'Importador': 'IMPORTADOR',
 
 df_final = df_consolidado[['BASE', 'ORIGEN', 'DESTINO', 'EXPORTADOR', 'IMPORTADOR',
                           'FOB', 'CANTIDAD', 'KG NETOS', 'PARTIDA', 'ADUANA', 'DESCRIPCION', 'FECHA']]
+
+df_final = df_final.map(lambda x: unidecode(x) if isinstance(x, str) else x)
+
+df_final['DESCRIPCION'] = df_final['DESCRIPCION'].str[:254]
