@@ -9,9 +9,10 @@ import pandas as pd
 import Veritraidor as soporte
 from unidecode import unidecode
    
-# Extracción de Dataframes
+# Extracción de Dataframes, limpieza y renombre de encabezados particulares
 IMPCHI = soporte.extraer_datos("IMPORTACIONES", "CHILE")
 IMPCHI = soporte.elim_filas_metadatos(IMPCHI)
+IMPCHI = soporte.insertar_columnas(IMPCHI, "IMPORTACIONES", "CHILE")
 IMPCHI = IMPCHI[~IMPCHI['Pais de Origen'].isin(['ECUADOR', 'PERU', 'MEXICO'])]
 IMPCHI = IMPCHI.rename(columns={'Marca': 'EXPORTADOR',
                                 'Pais de Origen': 'ORIGEN',
@@ -20,20 +21,25 @@ IMPCHI = IMPCHI.rename(columns={'Marca': 'EXPORTADOR',
 
 IMPCOL = soporte.extraer_datos("IMPORTACIONES", "COLOMBIA")
 IMPCOL = soporte.elim_filas_metadatos(IMPCOL)
+IMPCOL = soporte.insertar_columnas(IMPCOL, "IMPORTACIONES", "COLOMBIA")
 IMPCOL = IMPCOL[~IMPCOL['Pais de Origen'].isin(['ECUADOR', 'PERU', 'MEXICO'])]
 IMPCOL = IMPCOL.rename(columns={'Qty': 'CANTIDAD',
                                 'Pais de Origen': 'ORIGEN'})
 
 IMPECU = soporte.extraer_datos("IMPORTACIONES", "ECUADOR")
-IMPECU = IMPECU.rename(columns={'Qty': 'CANTIDAD'})
+IMPECU = soporte.insertar_columnas(IMPECU, "IMPORTACIONES", "ECUADOR")
+IMPECU = IMPECU.rename(columns={'Pais de Origen': 'ORIGEN',
+                                'Qty': 'CANTIDAD'})
 
 IMPMEX = soporte.extraer_datos("IMPORTACIONES", "MEXICO")
+IMPMEX = soporte.insertar_columnas(IMPMEX, "IMPORTACIONES", "MEXICO")
 IMPMEX = IMPMEX[~IMPMEX['Pais de Origen'].isin(['ECUADOR', 'PERU'])]
 IMPMEX = IMPMEX.rename(columns={'Qty 2': 'CANTIDAD',
                                 'Pais de Origen': 'ORIGEN',
                                 'Qty 1': 'Kg Neto'})
 
 IMPPER = soporte.extraer_datos("IMPORTACIONES", "PERU")
+IMPPER = soporte.insertar_columnas(IMPPER, "IMPORTACIONES", "PERU")
 IMPPER = IMPPER[~IMPPER['Pais de Origen'].isin(['ECUADOR'])]
 IMPPER = IMPPER.rename(columns={'Qty 1': 'CANTIDAD',
                                 'Pais de Origen': 'ORIGEN',
@@ -41,22 +47,26 @@ IMPPER = IMPPER.rename(columns={'Qty 1': 'CANTIDAD',
 
 EXPCHI = soporte.extraer_datos("EXPORTACIONES", "CHILE")
 EXPCHI = soporte.elim_filas_metadatos(EXPCHI)
+EXPCHI = soporte.insertar_columnas(EXPCHI, "EXPORTACIONES", "CHILE")
 EXPCHI = EXPCHI[~EXPCHI['Pais de Destino'].isin(['ECUADOR', 'PERU', 'MEXICO', 'COLOMBIA'])]
 EXPCHI = EXPCHI.rename(columns={'Qty': 'Kg Neto',
                                 'Pais de Destino': 'DESTINO'})
 
 EXPCOL = soporte.extraer_datos("EXPORTACIONES", "COLOMBIA")
 EXPCOL = soporte.elim_filas_metadatos(EXPCOL)
+EXPCOL = soporte.insertar_columnas(EXPCOL, "EXPORTACIONES", "COLOMBIA")
 EXPCOL = EXPCOL[~EXPCOL['Pais de Destino'].isin(['ECUADOR', 'PERU', 'MEXICO', 'CHILE'])]
 EXPCOL = EXPCOL.rename(columns={'Qty': 'CANTIDAD',
                                 'Pais de Destino': 'DESTINO'})
 
 EXPECU = soporte.extraer_datos("EXPORTACIONES", "ECUADOR")
 EXPECU = soporte.elim_filas_metadatos(EXPECU)
+EXPECU = soporte.insertar_columnas(EXPECU, "EXPORTACIONES", "ECUADOR")
 EXPECU = EXPECU.rename(columns={'Qty': 'CANTIDAD',
                                 'Pais de Destino': 'DESTINO'})
 
 EXPMEX = soporte.extraer_datos("EXPORTACIONES", "MEXICO")
+EXPMEX = soporte.insertar_columnas(EXPMEX, "EXPORTACIONES", "MEXICO")
 EXPMEX = EXPMEX[~EXPMEX['Pais de Destino'].isin(['ECUADOR', 'PERU'])]
 EXPMEX = EXPMEX.rename(columns={'Qty 1': 'Kg Neto',
                                 'Qty 2': 'CANTIDAD',
@@ -64,26 +74,34 @@ EXPMEX = EXPMEX.rename(columns={'Qty 1': 'Kg Neto',
 
 EXPPER = soporte.extraer_datos("EXPORTACIONES", "PERU")
 EXPPER = soporte.elim_filas_metadatos(EXPPER)
+EXPPER = soporte.insertar_columnas(EXPPER, "EXPORTACIONES", "PERU")
 EXPPER = EXPPER[~EXPPER['Pais de Destino'].isin(['ECUADOR'])]
 EXPPER = EXPPER.rename(columns={'Qty 1': 'CANTIDAD',
                                 'Pais de Destino': 'DESTINO'})
 
+# Unir Dataframes
 dfs = [IMPCHI, IMPCOL, IMPECU, IMPMEX, IMPPER, EXPCHI, EXPCOL, EXPECU, EXPMEX, EXPPER]
-
 df_consolidado = pd.concat(dfs, ignore_index=True, sort=False)
 
+# Renombrar encabezados comunes
 df_consolidado = df_consolidado.rename(columns={'Importador': 'IMPORTADOR',
                                 'Exportador': 'EXPORTADOR',
                                 'U$ FOB Tot': 'FOB',
-                                'Kg Neto': 'KG NETOS',
+                                'Kg Neto': 'KG_NETOS',
                                 'Fecha': 'FECHA',
                                 'Partida Aduanera': 'PARTIDA',
                                 'Descripcion de la Partida Aduanera': 'ADUANA',
                                 'Descripcion Comercial': 'DESCRIPCION'})
 
+# Selección de columnas requeridas
 df_final = df_consolidado[['BASE', 'ORIGEN', 'DESTINO', 'EXPORTADOR', 'IMPORTADOR',
                           'FOB', 'CANTIDAD', 'KG NETOS', 'PARTIDA', 'ADUANA', 'DESCRIPCION', 'FECHA']]
 
+# Limpieza de tildes
 df_final = df_final.map(lambda x: unidecode(x) if isinstance(x, str) else x)
 
+# Límite de caracteres para la columna DESCRIPCION
 df_final['DESCRIPCION'] = df_final['DESCRIPCION'].str[:254]
+
+# Limpieza de espacions duplicados, iniciales y finales de columnas de texto
+columnas_texto = []

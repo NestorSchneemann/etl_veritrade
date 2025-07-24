@@ -9,6 +9,9 @@ import pandas as pd
 
 def extraer_datos(sentido, pais):
     df = pd.read_excel("D:\Documentos\_Informes\BD Veritrade\Datos Nuevos\\"+sentido+" "+pais+".xlsx")
+    return df 
+
+def insertar_columnas(df, sentido, pais):
     # Insertar columna BASE al principio. Para trazabilidad
     df.insert(0, 'BASE', sentido[:3]+pais[:3])
     
