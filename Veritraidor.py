@@ -9,7 +9,14 @@ import pandas as pd
 
 def extraer_datos(sentido, pais):
     df = pd.read_excel("D:\Documentos\_Informes\BD Veritrade\Datos Nuevos\\"+sentido+" "+pais+".xlsx")
+    # Insertar columna BASE al principio. Para trazabilidad
     df.insert(0, 'BASE', sentido[:3]+pais[:3])
+    
+    # Insertar columna ORIGEN para exportaciones y DESTINO para importaciones. Para estandarizar
+    if sentido == "IMPORTACIONES":
+        df.insert(1, 'DESTINO', pais)
+    else:
+        df.insert(1, 'ORIGEN', pais)
     return df
 
 
@@ -21,4 +28,4 @@ def elim_filas_metadatos (df):
     df = df.iloc[1:].reset_index(drop=True)
     return df
 
-EJEMPLO = extraer_datos("IMPORTACIONES", "ECUADOR")
+EJEMPLO = extraer_datos("EXPORTACIONES", "ECUADOR")
