@@ -14,7 +14,7 @@ IMPCHI = soporte.extraer_datos("IMPORTACIONES", "CHILE")
 IMPCHI = soporte.elim_filas_metadatos(IMPCHI)
 IMPCHI = soporte.insertar_columnas(IMPCHI, "IMPORTACIONES", "CHILE")
 IMPCHI = IMPCHI[~IMPCHI['Pais de Origen'].isin(['ECUADOR', 'PERU', 'MEXICO'])]
-IMPCHI = IMPCHI.rename(columns={'Marca': 'EXPORTADOR',
+IMPCHI = IMPCHI.rename(columns={'Marca': 'Exportador',
                                 'Pais de Origen': 'ORIGEN',
                                 'Qty 1': 'Kg Neto',
                                 'Qty 2': 'CANTIDAD'})
@@ -107,6 +107,7 @@ df_final = df_final.map(lambda x: unidecode(x) if isinstance(x, str) else x)
 # Límite de caracteres para la columna DESCRIPCION
 df_final['DESCRIPCION'] = df_final['DESCRIPCION'].str[:254]
 
-# Limpieza de espacions duplicados, iniciales y finales de columnas de texto
+# Limpieza de espacios duplicados, iniciales y finales de columnas de texto
 columnas_texto = ['ORIGEN', 'DESTINO', 'EXPORTADOR', 'IMPORTADOR', 'ADUANA', 'DESCRIPCION']
-df_final[columnas_texto] = df_final[columnas_texto].str.strip().str.replace(r'\s+', ' ', regex=True)
+for columna in columnas_texto:
+    df_final[columna] = df_final[columna].map(lambda x: ' '.join(x.split()) if isinstance(x, str) else x)
