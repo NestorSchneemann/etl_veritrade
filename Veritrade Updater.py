@@ -33,10 +33,12 @@ IMPECU = IMPECU.rename(columns={'Pais de Origen': 'ORIGEN',
 
 IMPMEX = soporte.extraer_datos("IMPORTACIONES", "MEXICO")
 IMPMEX = soporte.insertar_columnas(IMPMEX, "IMPORTACIONES", "MEXICO")
-IMPMEX = IMPMEX[~IMPMEX['Pais de Origen'].isin(['ECUADOR', 'PERU'])]
+IMPMEX = IMPMEX[~IMPMEX['País Origen'].isin(['ECUADOR', 'PERU'])]
 IMPMEX = IMPMEX.rename(columns={'Qty 2': 'CANTIDAD',
-                                'Pais de Origen': 'ORIGEN',
-                                'Qty 1': 'Kg Neto'})
+                                'País Origen': 'ORIGEN',
+                                'Qty 1': 'Kg Neto',
+                                'Descripción Comercial': 'Descripcion Comercial',
+                                'U$ Valor Tot': 'U$ FOB Tot'})
 
 IMPPER = soporte.extraer_datos("IMPORTACIONES", "PERU")
 IMPPER = soporte.insertar_columnas(IMPPER, "IMPORTACIONES", "PERU")
@@ -67,10 +69,12 @@ EXPECU = EXPECU.rename(columns={'Qty': 'CANTIDAD',
 
 EXPMEX = soporte.extraer_datos("EXPORTACIONES", "MEXICO")
 EXPMEX = soporte.insertar_columnas(EXPMEX, "EXPORTACIONES", "MEXICO")
-EXPMEX = EXPMEX[~EXPMEX['Pais de Destino'].isin(['ECUADOR', 'PERU'])]
+EXPMEX = EXPMEX[~EXPMEX['País Destino'].isin(['ECUADOR', 'PERU'])]
 EXPMEX = EXPMEX.rename(columns={'Qty 1': 'Kg Neto',
                                 'Qty 2': 'CANTIDAD',
-                                'Pais de Destino': 'DESTINO'})
+                                'País Destino': 'DESTINO',
+                                'Descripción Comercial': 'Descripcion Comercial',
+                                'U$ Valor Tot': 'U$ FOB Tot'})
 
 EXPPER = soporte.extraer_datos("EXPORTACIONES", "PERU")
 EXPPER = soporte.elim_filas_metadatos(EXPPER)
@@ -95,7 +99,7 @@ df_consolidado = df_consolidado.rename(columns={'Importador': 'IMPORTADOR',
 
 # Selección de columnas requeridas
 df_final = df_consolidado[['BASE', 'ORIGEN', 'DESTINO', 'EXPORTADOR', 'IMPORTADOR',
-                          'FOB', 'CANTIDAD', 'KG NETOS', 'PARTIDA', 'ADUANA', 'DESCRIPCION', 'FECHA']]
+                          'FOB', 'CANTIDAD', 'KG_NETOS', 'PARTIDA', 'ADUANA', 'DESCRIPCION', 'FECHA']]
 
 # Limpieza de tildes
 df_final = df_final.map(lambda x: unidecode(x) if isinstance(x, str) else x)
@@ -104,4 +108,5 @@ df_final = df_final.map(lambda x: unidecode(x) if isinstance(x, str) else x)
 df_final['DESCRIPCION'] = df_final['DESCRIPCION'].str[:254]
 
 # Limpieza de espacions duplicados, iniciales y finales de columnas de texto
-columnas_texto = []
+columnas_texto = ['ORIGEN', 'DESTINO', 'EXPORTADOR', 'IMPORTADOR', 'ADUANA', 'DESCRIPCION']
+df_final[columnas_texto] = df_final[columnas_texto].str.strip().str.replace(r'\s+', ' ', regex=True)
