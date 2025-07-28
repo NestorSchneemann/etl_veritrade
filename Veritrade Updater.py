@@ -111,3 +111,17 @@ df_final['DESCRIPCION'] = df_final['DESCRIPCION'].str[:254]
 columnas_texto = ['ORIGEN', 'DESTINO', 'EXPORTADOR', 'IMPORTADOR', 'ADUANA', 'DESCRIPCION']
 for columna in columnas_texto:
     df_final[columna] = df_final[columna].map(lambda x: ' '.join(x.split()) if isinstance(x, str) else x)
+    
+
+"""
+
+Actualizar a la Base de Datos PostgreSQL
+
+"""
+
+columnas_clave = ["BASE", "PARTIDA", "ORIGEN", "DESTINO", "EXPORTADOR", "IMPORTADOR", "DESCRIPCION", "FECHA"]
+
+import conexiones_bd as bd
+
+bd.get_engine()
+
