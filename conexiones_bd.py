@@ -71,7 +71,11 @@ def carga_bd(schema, tabla):
     engine = get_engine()
     
     # Leer la tabla existente
-    df_existente = pd.read_sql(f"SELECT * FROM '{schema}'.'{tabla}'", engine)
-    print(f"Registros existentes: {len(df_existente)}")
+    try:
+        df_existente = pd.read_sql(f"SELECT * FROM '{schema}'.'{tabla}'", engine)
+        print(f"Registros existentes: {len(df_existente)}")
+    except Exception as e:
+        print(f"La tabla no existe o está vacía: {e}")
+        df_existente = pd.DataFrame()
     
     return df_existente
