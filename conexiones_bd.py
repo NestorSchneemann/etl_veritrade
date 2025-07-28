@@ -31,19 +31,20 @@ def get_engine():
 # ============================
 # 3. Función principal
 # ============================
-def insertar_sin_duplicados(df, tabla, columnas_clave):
+def insertar_sin_duplicados(df, tabla, columnas_clave, schema):
     """
     Inserta datos en una tabla PostgreSQL evitando duplicados.
     
     :param df: DataFrame con los datos nuevos
     :param tabla: Nombre de la tabla en la BD
     :param columnas_clave: Lista de columnas que definen un registro único
+    :param schema: Schema donde está la tabla (por defecto None = public)
     """
     engine = get_engine()
     
     # Leer la tabla existente
     try:
-        df_existente = pd.read_sql(f"SELECT * FROM {tabla}", engine)
+        df_existente = pd.read_sql(f"SELECT * FROM '{schema}'.'{tabla}'", engine)
         print(f"Registros existentes: {len(df_existente)}")
     except Exception as e:
         print(f"La tabla no existe o está vacía: {e}")
@@ -60,7 +61,7 @@ def insertar_sin_duplicados(df, tabla, columnas_clave):
     print(f"Registros a insertar: {len(df_para_insertar)}")
     
     if not df_para_insertar.empty:
-        df_para_insertar.to_sql(tabla, engine, if_exists='append', index=False)
+        df_para_insertar.to_sql(tabla, engine, schema=schema, if_exists='append', index=False)
         print("✅ Datos insertados correctamente.")
     else:
         print("⚠ No hay registros nuevos para insertar.")
