@@ -65,3 +65,13 @@ def insertar_sin_duplicados(df, tabla, columnas_clave, schema):
         print("✅ Datos insertados correctamente.")
     else:
         print("⚠ No hay registros nuevos para insertar.")
+        
+        
+def carga_bd(schema, tabla):
+    engine = get_engine()
+    
+    # Leer la tabla existente
+    df_existente = pd.read_sql(f"SELECT * FROM '{schema}'.'{tabla}'", engine)
+    print(f"Registros existentes: {len(df_existente)}")
+    
+    return df_existente
