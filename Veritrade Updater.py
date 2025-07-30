@@ -125,4 +125,4 @@ import conexiones_bd as bd
 
 bd.get_engine()
 
-bd.insertar_sin_duplicados(df_final, "VeritradeBD", columnas_clave, "Veritrade")
+bd.insertar_sin_duplicados(df_final, "veritrade", columnas_clave)

@@ -40,18 +40,41 @@ df_dim_exportadores = df_dim_exportadores.drop_duplicates(subset="EXPORTADOR")
 df_dim_importadores = df_dim_importadores.drop_duplicates(subset="IMPORTADOR")
 df_dim_descripciones = df_dim_descripciones.drop_duplicates(subset="DESCRIPCION")
 
-# Validaición de duplicados
+# Validación de duplicados
 duplicados_importadores = df_dim_importadores["IMPORTADOR"].duplicated().sum()
 duplicados_exportadores = df_dim_exportadores["EXPORTADOR"].duplicated().sum()
 duplicados_descripciones = df_dim_descripciones["DESCRIPCION"].duplicated().sum()
-print("Duplicados: ", duplicados_exportadores, " exportadores, ", duplicados_importadores, " importadores y ", duplicados_descripciones, " descripciones")
+print("Duplicados:", duplicados_exportadores, "exportadores,", duplicados_importadores, "importadores y", duplicados_descripciones, "descripciones")
 
 # Join con dimensión Importadores
 df_hechos = df_hechos.merge(df_dim_importadores, on="IMPORTADOR", how="left")
-
 # Join con dimensión Exportadores
 df_hechos = df_hechos.merge(df_dim_exportadores, on="EXPORTADOR", how="left")
-
 # Join con dimensión Descripciones
 df_hechos = df_hechos.merge(df_dim_descripciones, on="DESCRIPCION", how="left", suffixes=("", "_Producto"))
 
+# Conteo de valores nulos
+nulos_exportador = df_hechos["Competidor"].isna().sum()
+nulos_descripciones = df_hechos["LINEA"].isna().sum()
+print("Valores nulos:", nulos_exportador, "exportadores y", nulos_descripciones, "descripciones")
+
+# Filtro de nulos en Exportador para construcción de nueva BD
+df_hechos_exportadores = df_hechos.dropna(subset=["Competidor"])
+
+columnas_clave = ["ORIGEN", "DESTINO", "DESCRIPCION", "FECHA"]
+# Appende a BD transformada y filtrada por marcas identificadas
+bd.get_engine()
+bd.insertar_sin_duplicados(df_hechos_exportadores, "veritrade_competencia", columnas_clave)
+
+# Filtro de nulos en Exportador para construcción de nueva BD
+df_hechos_productos = df_hechos.dropna(subset=["LINEA"])
+
+# Append a BD transformada y filtrada por productos identificados
+bd.insertar_sin_duplicados(df_hechos_productos, "veritrade_productos", columnas_clave)
+
+
+"""
+Inventarse la forma de hacer repetible la actualización de las tablas dimensión.
+Puede ser creando SQL con lo actual y en el Updater, generar un nuevo xlsx para nuevos registros y una vez se identifiquen,
+cargarlos aquí para hacer merge y actualizar el SQL actual
+"""
