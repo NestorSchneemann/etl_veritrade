@@ -35,6 +35,17 @@ df_dim_importadores["IMPORTADOR"] = df_dim_importadores["IMPORTADOR"].map(lambda
 df_dim_exportadores["EXPORTADOR"] = df_dim_exportadores["EXPORTADOR"].map(lambda x: ' '.join(x.split()) if isinstance(x, str) else x)
 df_dim_descripciones["DESCRIPCION"] = df_dim_descripciones["DESCRIPCION"].map(lambda x: ' '.join(x.split()) if isinstance(x, str) else x)
 
+# Eliminar duplicados de las tablas dimensiones
+df_dim_exportadores = df_dim_exportadores.drop_duplicates(subset="EXPORTADOR")
+df_dim_importadores = df_dim_importadores.drop_duplicates(subset="IMPORTADOR")
+df_dim_descripciones = df_dim_descripciones.drop_duplicates(subset="DESCRIPCION")
+
+# Validaición de duplicados
+duplicados_importadores = df_dim_importadores["IMPORTADOR"].duplicated().sum()
+duplicados_exportadores = df_dim_exportadores["EXPORTADOR"].duplicated().sum()
+duplicados_descripciones = df_dim_descripciones["DESCRIPCION"].duplicated().sum()
+print("Duplicados: ", duplicados_exportadores, " exportadores, ", duplicados_importadores, " importadores y ", duplicados_descripciones, " descripciones")
+
 # Join con dimensión Importadores
 df_hechos = df_hechos.merge(df_dim_importadores, on="IMPORTADOR", how="left")
 
@@ -43,3 +54,4 @@ df_hechos = df_hechos.merge(df_dim_exportadores, on="EXPORTADOR", how="left")
 
 # Join con dimensión Descripciones
 df_hechos = df_hechos.merge(df_dim_descripciones, on="DESCRIPCION", how="left", suffixes=("", "_Producto"))
+
