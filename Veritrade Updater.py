@@ -148,8 +148,23 @@ df_dim_exportadores = bd.carga_bd("dim_exportadores")
 productos_df_nueva = df_final["DESCRIPCION"]
 exportadores_df_nueva = df_final["EXPORTADOR"]
 
+# Eliminar duplicados de las tablas nuevas
+productos_df_nueva = productos_df_nueva.drop_duplicates()
+exportadores_df_nueva = exportadores_df_nueva.drop_duplicates()
+
+# Validación de duplicados
+duplicados_productos = productos_df_nueva.duplicated().sum()
+duplicados_exportadores = exportadores_df_nueva.duplicated().sum()
+print("Duplicados:", duplicados_exportadores, "exportadores y", duplicados_productos, "descripciones")
+
+# registros no encontrados en la BD
+productos_nuevos = productos_df_nueva[~productos_df_nueva.isin(df_dim_productos['DESCRIPCION'])]
+exportadores_nuevos = exportadores_df_nueva[~exportadores_df_nueva.isin(df_dim_exportadores['EXPORTADOR'])]
+
+# Exportar a Excel
+productos_nuevos.to_excel("descripciones_nuevas_veritrade.xlsx", index=False)
+exportadores_nuevos.to_excel("exportadores_nuevos_veritrade.xlsx", index=False)
+
 """
-Ahora toca hacer un merge ente las tablas dimensiones y la df_final,
-donde quedemos solo con los registros que están en dimensiones pero no están en df_final.
-Estos son los que se deben exportar a un xlsx para incluir en el diccionario.
+Ahora toca hacer un script aparte para actualizar las tablas dimensiones en Postgre.
 """
