@@ -2,6 +2,12 @@
 """
 Created on Mon Jul 28 15:16:59 2025
 
+SCRIPT PARA CREACIÓN DE BBDD HIJAS. NO SE DEBE UTILIZAR MÁS
+
+Dado el tamaño de la BD, se hace necesario crear 2 BD hijas donde solo consideremos la información conocida, para informes puntuales:
+    1. Productos: Se filtran y cargan únicamente los registros de comercio relacionado con productos identificados.
+    2. Competencia: Se filtran y cargan solo los registros de Exportadores identificados.
+
 @author: rmxnsc
 """
 
@@ -62,16 +68,22 @@ print("Valores nulos:", nulos_exportador, "exportadores y", nulos_descripciones,
 df_hechos_exportadores = df_hechos.dropna(subset=["Competidor"])
 
 columnas_clave = ["ORIGEN", "DESTINO", "DESCRIPCION", "FECHA"]
+
 # Appende a BD transformada y filtrada por marcas identificadas
 bd.get_engine()
 bd.insertar_sin_duplicados(df_hechos_exportadores, "veritrade_competencia", columnas_clave)
 
-# Filtro de nulos en Exportador para construcción de nueva BD
+# Filtro de nulos en Descripcion para construcción de nueva BD
 df_hechos_productos = df_hechos.dropna(subset=["LINEA"])
 
 # Append a BD transformada y filtrada por productos identificados
 bd.insertar_sin_duplicados(df_hechos_productos, "veritrade_productos", columnas_clave)
 
+# Creación tabla dimensión Exportadores
+bd.insertar_sin_duplicados(df_dim_exportadores, "dim_exportadores", ["EXPORTADOR"])
+
+# Creación tabla dimensión Descripciones
+bd.insertar_sin_duplicados(df_dim_descripciones, "dim_productos", ["DESCRIPCION"])
 
 """
 Inventarse la forma de hacer repetible la actualización de las tablas dimensión.

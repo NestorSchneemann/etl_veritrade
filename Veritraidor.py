@@ -2,6 +2,11 @@
 """
 Created on Mon Jul 21 14:27:59 2025
 
+Script soporte con funciones ETL para Veritrade:
+    1. Extracción de datos nuevos recién descargados.
+    2. insertar_columnas: se agregan columnas necesarias para mantener el standard de la BD.
+    3. elim_filas_metadatos: Los archivos xlsx descargados de Veritrade traen las primeras 4 filas de resumen de filtros. Se deben quitar.
+
 @author: rmxnsc
 """
 

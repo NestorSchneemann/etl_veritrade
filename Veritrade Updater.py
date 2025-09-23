@@ -2,6 +2,10 @@
 """
 Created on Tue Jul 22 08:59:29 2025
 
+Este Script sirve para anexar los datos nuevos recién descargados a la Base de Datos Crudos.
+Al final se hace distinguen los productos y exportadores nuevos que no se encuentran identificados en los respectivos diccionarios
+y se exportan en excel para que se incluyan en estos.
+
 @author: rmxnsc
 """
 
@@ -126,3 +130,26 @@ import conexiones_bd as bd
 bd.get_engine()
 
 bd.insertar_sin_duplicados(df_final, "veritrade", columnas_clave)
+
+
+"""
+
+Actualización de tablas Dimensión
+
+"""
+
+import conexiones_bd as bd
+
+# Cargar tablas Dimensiones
+df_dim_productos = bd.carga_bd("dim_productos")
+df_dim_exportadores = bd.carga_bd("dim_exportadores")
+
+# Creación de Listas de Dimensiones nuevas a partir de los Datos Nuevos
+productos_df_nueva = df_final["DESCRIPCION"]
+exportadores_df_nueva = df_final["EXPORTADOR"]
+
+"""
+Ahora toca hacer un merge ente las tablas dimensiones y la df_final,
+donde quedemos solo con los registros que están en dimensiones pero no están en df_final.
+Estos son los que se deben exportar a un xlsx para incluir en el diccionario.
+"""
