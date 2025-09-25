@@ -72,6 +72,7 @@ EXPECU = EXPECU.rename(columns={'Qty': 'CANTIDAD',
                                 'Pais de Destino': 'DESTINO'})
 
 EXPMEX = soporte.extraer_datos("EXPORTACIONES", "MEXICO")
+EXPMEX = soporte.elim_filas_metadatos(EXPMEX)
 EXPMEX = soporte.insertar_columnas(EXPMEX, "EXPORTACIONES", "MEXICO")
 EXPMEX = EXPMEX[~EXPMEX['País Destino'].isin(['ECUADOR', 'PERU'])]
 EXPMEX = EXPMEX.rename(columns={'Qty 1': 'Kg Neto',
@@ -116,6 +117,17 @@ columnas_texto = ['ORIGEN', 'DESTINO', 'EXPORTADOR', 'IMPORTADOR', 'ADUANA', 'DE
 for columna in columnas_texto:
     df_final[columna] = df_final[columna].map(lambda x: ' '.join(x.split()) if isinstance(x, str) else x)
     
+# Convierte 'Cantidad' a numérico; los no válidos se vuelven NaN
+columnas_numericas = ['CANTIDAD', 'FOB', 'KG_NETOS']
+
+for col in columnas_numericas:
+    df_final[col] = pd.to_numeric(df_final[col], errors='coerce')
+
+# errores → NaT
+df_final['FECHA'] = pd.to_datetime(df_final['FECHA'], errors='coerce')
+
+# Elimina filas con fechas inválidas
+df_final = df_final.dropna(subset=['FECHA'])
 
 """
 
@@ -123,7 +135,7 @@ Actualizar a la Base de Datos PostgreSQL
 
 """
 
-columnas_clave = ["BASE", "PARTIDA", "ORIGEN", "DESTINO", "EXPORTADOR", "IMPORTADOR", "DESCRIPCION", "FECHA"]
+columnas_clave = ["BASE", "PARTIDA", "ORIGEN", "DESTINO", "EXPORTADOR", "IMPORTADOR", "DESCRIPCION", "FECHA", "ADUANA", "CANTIDAD", "FOB", "KG_NETOS"]
 
 import conexiones_bd as bd
 

@@ -63,6 +63,7 @@ def insertar_sin_duplicados(df, tabla, columnas_clave, schema=None):
     
     # Si hay datos existentes, hacemos merge para filtrar duplicados
     if not df_existente.empty:
+        df_existente['FECHA'] = pd.to_datetime(df_existente['FECHA'], errors='coerce')
         df_merge = df.merge(df_existente, on=columnas_clave, how='left', indicator=True)
         df_para_insertar = df_merge[df_merge['_merge'] == 'left_only']
         df_para_insertar = df_para_insertar[df.columns]  # Mantener solo columnas originales
