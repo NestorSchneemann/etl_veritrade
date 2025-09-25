@@ -47,7 +47,7 @@ IMPMEX = IMPMEX.rename(columns={'Qty 2': 'CANTIDAD',
 IMPPER = soporte.extraer_datos("IMPORTACIONES", "PERU")
 IMPPER = soporte.insertar_columnas(IMPPER, "IMPORTACIONES", "PERU")
 IMPPER = IMPPER[~IMPPER['Pais de Origen'].isin(['ECUADOR'])]
-IMPPER = IMPPER.rename(columns={'Qty 1': 'CANTIDAD',
+IMPPER = IMPPER.rename(columns={'Qty 2': 'CANTIDAD',
                                 'Pais de Origen': 'ORIGEN',
                                 'Embarcador / Exportador': 'Exportador'})
 
@@ -162,8 +162,8 @@ productos_nuevos = productos_df_nueva[~productos_df_nueva.isin(df_dim_productos[
 exportadores_nuevos = exportadores_df_nueva[~exportadores_df_nueva.isin(df_dim_exportadores['EXPORTADOR'])]
 
 # Exportar a Excel
-productos_nuevos.to_excel("descripciones_nuevas_veritrade.xlsx", index=False)
-exportadores_nuevos.to_excel("exportadores_nuevos_veritrade.xlsx", index=False)
+productos_nuevos.to_excel("D:\RIMAX\OneDrive - PLASTICOS RIMAX S.A.S\Documentos\Informes Veritrade\descripciones_nuevas_veritrade.xlsx", index=False)
+exportadores_nuevos.to_excel("D:\RIMAX\OneDrive - PLASTICOS RIMAX S.A.S\Documentos\Informes Veritrade\exportadores_nuevos_veritrade.xlsx", index=False)
 
 """
 Ahora toca hacer un script aparte para actualizar las tablas dimensiones en Postgre.
