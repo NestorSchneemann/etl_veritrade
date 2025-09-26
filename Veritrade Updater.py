@@ -146,11 +146,9 @@ bd.insertar_sin_duplicados(df_final, "veritrade", columnas_clave)
 
 """
 
-Actualización de tablas Dimensión
+Extracción de libros de Excel para actualización de diccionarios y posteriormente, tablas Dimensión
 
 """
-
-import conexiones_bd as bd
 
 # Cargar tablas Dimensiones
 df_dim_productos = bd.carga_bd("dim_productos")

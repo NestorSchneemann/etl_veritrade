@@ -69,7 +69,7 @@ df_hechos_exportadores = df_hechos.dropna(subset=["Competidor"])
 
 columnas_clave = ["ORIGEN", "DESTINO", "DESCRIPCION", "FECHA"]
 
-# Appende a BD transformada y filtrada por marcas identificadas
+# Append a BD transformada y filtrada por marcas identificadas
 bd.get_engine()
 bd.insertar_sin_duplicados(df_hechos_exportadores, "veritrade_competencia", columnas_clave)
 

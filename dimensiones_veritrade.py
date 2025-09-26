@@ -7,3 +7,12 @@ Para actualizar las BD Dimensiones una vez se hayan revisado los diccionarios.
 @author: rmxnsc
 """
 
+import pandas as pd
+import conexiones_bd as bd
+
+# Cargar archivos de diccionarios
+df_exportadores = pd.read_excel("D:\RIMAX\OneDrive - PLASTICOS RIMAX S.A.S\Documentos\Informes Veritrade\exportadores_nuevos_veritrade.xlsx")
+
+# Append a tabla de PostgreSQL
+bd.get_engine()
+bd.insertar_sin_duplicados(df_exportadores, "dim_exportadores", "EXPORTADOR")
