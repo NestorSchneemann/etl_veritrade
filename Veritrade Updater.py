@@ -157,7 +157,7 @@ df_dim_productos = bd.carga_bd("dim_productos")
 df_dim_exportadores = bd.carga_bd("dim_exportadores")
 
 # Creación de Listas de Dimensiones nuevas a partir de los Datos Nuevos
-productos_df_nueva = df_final["DESCRIPCION"]
+productos_df_nueva = df_final["DESCRIPCION"] # A este df hay que meterle Exportador, peso unitario y precio unitario. Ya que son criterios de identificación.
 exportadores_df_nueva = df_final["EXPORTADOR"]
 
 # Eliminar duplicados de las tablas nuevas
