@@ -20,20 +20,15 @@ df_hechos = bd.carga_bd("veritrade")
 # Cargar lista de importadores y exportadores
 generalidades = "D:\RIMAX\OneDrive - PLASTICOS RIMAX S.A.S\Documentos\Informes Veritrade\Generalidades Veritrade.xlsx"
 df_dim_importadores = pd.read_excel(generalidades, sheet_name="Importadores")
-df_dim_exportadores = pd.read_excel(generalidades, sheet_name="Exportadores")
-df_dim_exportadores = df_dim_exportadores[['Embarcador / Exportador', 'Competidor', 'País Origen']]
+df_dim_exportadores =  bd.carga_bd("dim_exportadores")
 
 # Cargar descripciones comerciales actuales
-descripciones_comerciales = "D:\RIMAX\OneDrive - PLASTICOS RIMAX S.A.S\Documentos\Informes Veritrade\Descripciones Comerciales.xlsx"
-desc1 = pd.read_excel(descripciones_comerciales, sheet_name="Descripciones Comerciales")
-desc2 = pd.read_excel(descripciones_comerciales, sheet_name="Más Descripciones")
-df_dim_descripciones = pd.concat([desc1, desc2], ignore_index=True, sort=False)
-df_dim_descripciones = df_dim_descripciones[['DESCRIPCION', 'LINEA', 'FAMILIA', 'CATEGORIA', 'SUBCATEGORIA', 'GRUPO']]
+df_dim_descripciones = bd.carga_bd("dim_productos")
 
 # Límite de caracteres para la columna DESCRIPCION
 df_dim_descripciones['DESCRIPCION'] = df_dim_descripciones['DESCRIPCION'].str[:254]
+
 # Renombrar columnas de tablas dimensiones
-df_dim_exportadores = df_dim_exportadores.rename(columns={'Embarcador / Exportador': 'EXPORTADOR'})
 df_dim_importadores = df_dim_importadores.rename(columns={'Importador': 'IMPORTADOR'})
 
 # Limpieza de espacios duplicados, iniciales y finales de columnas de texto
@@ -79,14 +74,6 @@ df_hechos_productos = df_hechos.dropna(subset=["LINEA"])
 # Append a BD transformada y filtrada por productos identificados
 bd.insertar_sin_duplicados(df_hechos_productos, "veritrade_productos", columnas_clave)
 
-# Creación tabla dimensión Exportadores
-bd.insertar_sin_duplicados(df_dim_exportadores, "dim_exportadores", ["EXPORTADOR"])
-
-# Creación tabla dimensión Descripciones
-bd.insertar_sin_duplicados(df_dim_descripciones, "dim_productos", ["DESCRIPCION"])
-
 """
-Inventarse la forma de hacer repetible la actualización de las tablas dimensión.
-Puede ser creando SQL con lo actual y en el Updater, generar un nuevo xlsx para nuevos registros y una vez se identifiquen,
-cargarlos aquí para hacer merge y actualizar el SQL actual
+Reemplazar la carga de las tablas dimensiones desde xlsx a las tablas en postgre
 """
