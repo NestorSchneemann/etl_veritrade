@@ -38,3 +38,45 @@ def elim_filas_metadatos (df):
     return df
 
 EJEMPLO = extraer_datos("EXPORTACIONES", "MEXICO")
+
+
+import conexiones_bd as bd
+from psycopg2.extras import execute_values
+
+def actualizar_tabla_dimension(df, tabla, columnas_actualizar, id_col, schema='public'):
+    """
+    Actualiza columnas específicas de una tabla en PostgreSQL usando los IDs del DataFrame.
+    Usa SQLAlchemy engine y psycopg2 debajo del capó.
+
+    :param df: DataFrame con la columna ID y las columnas a actualizar
+    :param tabla: Nombre de la tabla en la BD
+    :param columnas_actualizar: Lista de columnas a actualizar (no incluye el ID)
+    :param id_col: Nombre de la columna que es el identificador
+    :param schema: Esquema donde se encuentra la tabla
+    """
+    # Obtener engine desde función
+    engine = bd.get_engine()
+    conn = engine.raw_connection()
+    cursor = conn.cursor()
+
+    # Columnas a usar
+    columnas_set = ", ".join([f"{col} = data.{col}" for col in columnas_actualizar])
+    all_cols = [id_col] + columnas_actualizar
+
+    # SQL con FROM (VALUES)
+    sql = f"""
+    UPDATE {schema}.{tabla} AS target
+    SET {columnas_set}
+    FROM (VALUES %s) AS data({', '.join(all_cols)})
+    WHERE target.{id_col} = data.{id_col}
+    """
+
+    # Datos como lista de tuplas
+    values = [tuple(row[col] for col in all_cols) for _, row in df.iterrows()]
+
+    # Ejecutar
+    execute_values(cursor, sql, values)
+    conn.commit()
+    cursor.close()
+    conn.close()
+    print("✅ Actualización completada con SQLAlchemy engine.")

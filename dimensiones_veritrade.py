@@ -21,3 +21,14 @@ columnas_descripciones =[]
 bd.get_engine()
 bd.insertar_sin_duplicados(df_exportadores, "dim_exportadores", columnas_clave)
 bd.insertar_sin_duplicados(df_descripciones, "dim_productos", columnas_descripciones)
+
+
+""" Script para actualizar columnas en registros antiguos en la tabla dimensión productos"""
+
+df_desc_actualizada = pd.read_excel("D:\RIMAX\OneDrive - PLASTICOS RIMAX S.A.S\Documentos\Informes Veritrade\Descripciones_anteriores_para_actualizar.xlsx")
+tabla_desc = bd.carga_bd("dim_productos")
+columnas_actualizar = ["LINEA", "FAMILIA", "GRUPO"]
+
+import Veritraidor as soporte
+
+soporte.actualizar_tabla_dimension(df_desc_actualizada, tabla_desc, columnas_actualizar, "DESCRIPCION")
