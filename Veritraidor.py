@@ -60,15 +60,17 @@ def actualizar_tabla_dimension(df, tabla, columnas_actualizar, id_col, schema='p
     cursor = conn.cursor()
 
     # Columnas a usar
-    columnas_set = ", ".join([f"{col} = data.{col}" for col in columnas_actualizar])
+    columnas_set = ", ".join([f'"{col}" = data."{col}"' for col in columnas_actualizar])
     all_cols = [id_col] + columnas_actualizar
 
     # SQL con FROM (VALUES)
+    col_names = ', '.join([f'"{col}"' for col in all_cols])  # incluye id + columnas a actualizar
+    
     sql = f"""
     UPDATE {schema}.{tabla} AS target
     SET {columnas_set}
-    FROM (VALUES %s) AS data({', '.join(all_cols)})
-    WHERE target.{id_col} = data.{id_col}
+    FROM (VALUES %s) AS data({col_names})
+    WHERE target."{id_col}" = data."{id_col}"
     """
 
     # Datos como lista de tuplas
@@ -80,3 +82,39 @@ def actualizar_tabla_dimension(df, tabla, columnas_actualizar, id_col, schema='p
     cursor.close()
     conn.close()
     print("✅ Actualización completada con SQLAlchemy engine.")
+    
+
+def eliminar_por_ids(df, tabla, id_col='id', schema='public'):
+    """
+    Elimina registros de una tabla PostgreSQL que coincidan con los IDs del DataFrame.
+
+    :param df: DataFrame que contiene los IDs a eliminar
+    :param tabla: Nombre de la tabla en la base de datos
+    :param id_col: Nombre de la columna ID
+    :param schema: Esquema de la tabla
+    """
+    if id_col not in df.columns:
+        raise ValueError(f"La columna '{id_col}' no existe en el DataFrame.")
+
+    engine = bd.get_engine()
+    conn = engine.raw_connection()
+    cursor = conn.cursor()
+
+    # Obtener solo los IDs como lista de tuplas
+    ids = [(str(row[id_col]),) for _, row in df.iterrows()]  # asegúrate de castearlos a str si es texto
+
+    # SQL: eliminar registros por ID usando subconsulta VALUES
+    sql = f"""
+    DELETE FROM {schema}.{tabla} AS t
+    USING (VALUES %s) AS ids("{id_col}")
+    WHERE t."{id_col}" = ids."{id_col}";
+    """
+
+    # Ejecutar con plantilla segura
+    execute_values(cursor, sql, ids, template="(%s)", page_size=1000)
+
+    conn.commit()
+    cursor.close()
+    conn.close()
+    print(f"🗑️ Se eliminaron {len(ids)} registros de {schema}.{tabla} por coincidencia en '{id_col}'.")
+
