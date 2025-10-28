@@ -72,7 +72,6 @@ EXPECU = EXPECU.rename(columns={'Qty': 'CANTIDAD',
                                 'Pais de Destino': 'DESTINO'})
 
 EXPMEX = soporte.extraer_datos("EXPORTACIONES", "MEXICO")
-EXPMEX = soporte.elim_filas_metadatos(EXPMEX)
 EXPMEX = soporte.insertar_columnas(EXPMEX, "EXPORTACIONES", "MEXICO")
 EXPMEX = EXPMEX[~EXPMEX['País Destino'].isin(['ECUADOR', 'PERU'])]
 EXPMEX = EXPMEX.rename(columns={'Qty 1': 'Kg Neto',
@@ -111,9 +110,10 @@ df_final = df_final.map(lambda x: unidecode(x) if isinstance(x, str) else x)
 
 # Límite de caracteres para la columna DESCRIPCION
 df_final['DESCRIPCION'] = df_final['DESCRIPCION'].str[:254]
+df_final['PARTIDA'] = df_final['PARTIDA'].astype(str)
 
 # Limpieza de espacios duplicados, iniciales y finales de columnas de texto
-columnas_texto = ['ORIGEN', 'DESTINO', 'EXPORTADOR', 'IMPORTADOR', 'ADUANA', 'DESCRIPCION']
+columnas_texto = ['ORIGEN', 'DESTINO', 'EXPORTADOR', 'IMPORTADOR', 'ADUANA', 'PARTIDA', 'DESCRIPCION']
 for columna in columnas_texto:
     df_final[columna] = df_final[columna].map(lambda x: ' '.join(x.split()) if isinstance(x, str) else x)
     
@@ -150,6 +150,10 @@ Extracción de libros de Excel para actualización de diccionarios y posteriorme
 
 """
 
+# Creación columnas Precio Unitario y Peso Unitario
+df_final["PESO UNITARIO"] = df_final["KG_NETOS"] / df_final["CANTIDAD"]
+df_final["PRECIO UNITARIO"] = df_final["FOB"] / df_final["CANTIDAD"]
+
 # Cargar tablas Dimensiones
 df_dim_productos = bd.carga_bd("dim_productos")
 df_dim_exportadores = bd.carga_bd("dim_exportadores")
@@ -174,7 +178,3 @@ exportadores_nuevos = exportadores_df_nueva[~exportadores_df_nueva.isin(df_dim_e
 # Exportar a Excel
 productos_nuevos.to_excel("D:\RIMAX\OneDrive - PLASTICOS RIMAX S.A.S\Documentos\Informes Veritrade\descripciones_nuevas_veritrade.xlsx", index=False)
 exportadores_nuevos.to_excel("D:\RIMAX\OneDrive - PLASTICOS RIMAX S.A.S\Documentos\Informes Veritrade\exportadores_nuevos_veritrade.xlsx", index=False)
-
-"""
-Ahora toca hacer un script aparte para actualizar las tablas dimensiones en Postgre.
-"""
