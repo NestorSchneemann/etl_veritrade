@@ -159,21 +159,21 @@ df_dim_productos = bd.carga_bd("dim_productos")
 df_dim_exportadores = bd.carga_bd("dim_exportadores")
 
 # Creación de Listas de Dimensiones nuevas a partir de los Datos Nuevos
-productos_df_nueva = df_final["DESCRIPCION"] # A este df hay que meterle Exportador, peso unitario y precio unitario. Ya que son criterios de identificación.
-exportadores_df_nueva = df_final["EXPORTADOR"]
+productos_df_nueva = df_final[["DESCRIPCION", "EXPORTADOR", "PESO UNITARIO", "PRECIO UNITARIO"]].copy() # A este df hay que meterle Exportador, peso unitario y precio unitario. Ya que son criterios de identificación.
+exportadores_df_nueva = df_final["EXPORTADOR"].copy()
 
 # Eliminar duplicados de las tablas nuevas
-productos_df_nueva = productos_df_nueva.drop_duplicates()
+productos_df_nueva = productos_df_nueva.drop_duplicates(subset=["DESCRIPCION"])
 exportadores_df_nueva = exportadores_df_nueva.drop_duplicates()
 
 # Validación de duplicados
-duplicados_productos = productos_df_nueva.duplicated().sum()
+duplicados_productos = productos_df_nueva["DESCRIPCION"].duplicated().sum()
 duplicados_exportadores = exportadores_df_nueva.duplicated().sum()
 print("Duplicados:", duplicados_exportadores, "exportadores y", duplicados_productos, "descripciones")
 
 # registros no encontrados en la BD
-productos_nuevos = productos_df_nueva[~productos_df_nueva.isin(df_dim_productos['DESCRIPCION'])]
-exportadores_nuevos = exportadores_df_nueva[~exportadores_df_nueva.isin(df_dim_exportadores['EXPORTADOR'])]
+productos_nuevos = productos_df_nueva[~productos_df_nueva.isin(df_dim_productos['DESCRIPCION'])].copy()
+exportadores_nuevos = exportadores_df_nueva[~exportadores_df_nueva.isin(df_dim_exportadores['EXPORTADOR'])].copy()
 
 # Exportar a Excel
 productos_nuevos.to_excel("D:\RIMAX\OneDrive - PLASTICOS RIMAX S.A.S\Documentos\Informes Veritrade\descripciones_nuevas_veritrade.xlsx", index=False)
