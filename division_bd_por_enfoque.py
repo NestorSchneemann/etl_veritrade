@@ -62,7 +62,16 @@ print("Valores nulos:", nulos_exportador, "exportadores y", nulos_descripciones,
 # Filtro de nulos en Exportador para construcción de nueva BD
 df_hechos_exportadores = df_hechos.dropna(subset=["Competidor"])
 
-columnas_clave = ["ORIGEN", "DESTINO", "DESCRIPCION", "FECHA"]
+# Exportación de lista de Importadores nuevos para diccionario
+importadores_nuevos = df_hechos_exportadores.copy()
+importadores_nuevos = importadores_nuevos[importadores_nuevos["Nombre Importador"].isna()]
+importadores_nuevos.to_excel("D:\RIMAX\OneDrive - PLASTICOS RIMAX S.A.S\Documentos\Informes Veritrade\importadores_nuevos_veritrade.xlsx", index=False)
+
+"""
+Carga a BD hijas (segmentadas para informes)
+"""
+
+columnas_clave = ["ORIGEN", "DESTINO", "Competidor", "IMPORTADOR", "DESCRIPCION", "FECHA"]
 
 # Append a BD transformada y filtrada por marcas identificadas
 bd.get_engine()
