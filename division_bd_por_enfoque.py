@@ -60,7 +60,8 @@ nulos_descripciones = df_hechos["LINEA"].isna().sum()
 print("Valores nulos:", nulos_exportador, "exportadores y", nulos_descripciones, "descripciones")
 
 # Filtro de nulos en Exportador para construcción de nueva BD
-df_hechos_exportadores = df_hechos.dropna(subset=["Competidor"])
+df_hechos_exportadores = df_hechos.copy()
+df_hechos_exportadores = df_hechos_exportadores.dropna(subset=["Competidor"])
 
 # Exportación de lista de Importadores nuevos para diccionario
 importadores_nuevos = df_hechos_exportadores.copy()
