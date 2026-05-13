@@ -70,20 +70,23 @@ importadores_nuevos.to_excel("D:\RIMAX\OneDrive - PLASTICOS RIMAX S.A.S\Document
 
 """
 Carga a BD hijas (segmentadas para informes)
+
+OJO! Solo se puede cargar una vez se haya actualizado la hoja de importadores (¿Esto aun aplica?)
+ 
 """
 
-columnas_clave = ["ORIGEN", "DESTINO", "Competidor", "IMPORTADOR", "DESCRIPCION", "FECHA"]
+columnas_clave = ["BASE", "ORIGEN", "DESTINO", "EXPORTADOR", "Competidor", "IMPORTADOR", "FOB", "CANTIDAD",
+                  "KG_NETOS", "PARTIDA", "ADUANA", "DESCRIPCION", "FECHA", "MARCA", "Nombre Importador",
+                  "País Origen", "LINEA", "FAMILIA", "CATEGORIA", "SUBCATEGORIA", "GRUPO"]
 
 # Append a BD transformada y filtrada por marcas identificadas
 bd.get_engine()
-bd.insertar_sin_duplicados(df_hechos_exportadores, "veritrade_competencia", columnas_clave)
+df_a_insertar = df_hechos_exportadores.drop(columns=["AÑO", "MES"], errors="ignore")
+bd.insertar_sin_duplicados(df_a_insertar, "veritrade_competencia", columnas_clave)
 
 # Filtro de nulos en Descripcion para construcción de nueva BD
 df_hechos_productos = df_hechos.dropna(subset=["LINEA"])
 
 # Append a BD transformada y filtrada por productos identificados
-bd.insertar_sin_duplicados(df_hechos_productos, "veritrade_productos", columnas_clave)
-
-"""
-Reemplazar la carga de las tablas dimensiones desde xlsx a las tablas en postgre
-"""
+df_prod_a_insertar = df_hechos_productos.drop(columns=["AÑO", "MES"], errors="ignore")
+       
